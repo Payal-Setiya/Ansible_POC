@@ -1,0 +1,23 @@
+---
+- name: Deploy Docker container
+  hosts: target
+  become: yes
+
+  tasks:
+    - name: Stop old container
+      shell: docker stop flask-poc || true
+
+    - name: Remove old container
+      shell: docker rm flask-poc || true
+
+    - name: Copy app files
+      copy:
+        src: ../
+        dest: /home/ubuntu/flask-poc/
+        mode: preserve
+
+    - name: Build Docker image
+      shell: docker build -t flask-poc:latest /home/ubuntu/flask-poc/
+
+    - name: Run container
+      shell: docker run -d --name flask-poc -p 5000:5000 flask-poc:latest
